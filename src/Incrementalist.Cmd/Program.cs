@@ -352,7 +352,7 @@ namespace Incrementalist.Cmd
             {
                 // ensure directory, per https://github.com/petabridge/Incrementalist/issues/377
                 var path = Path.GetDirectoryName(options.OutputFile);
-                if (path != null && !Directory.Exists(path))
+                if (!string.IsNullOrEmpty(path) && !Directory.Exists(path))
                 {
                     Directory.CreateDirectory(path);
                 }
