@@ -417,6 +417,23 @@ function Test-SolutionCheck
     Invoke-IncrementalistTest -TestName "Solution check (no cache)" -ProjectPath $ProjectPath -Configuration $Configuration -TestScript {
         Run-Incrementalist -ProjectPath $ProjectPath -Configuration $Configuration -IncrementalistArgs @("run", "--engine", $BuildEngine, "--dry", "-b", "dev", "-f", $solutionTestOutput)
     }
+
+    Invoke-IncrementalistTest -TestName "Dry run writes a bare output filename" -ProjectPath $ProjectPath -Configuration $Configuration -TestScript {
+        $fileName = "incrementalist-affected-$([guid]::NewGuid()).txt"
+        try
+        {
+            $exitCode = Run-Incrementalist -ProjectPath $ProjectPath -Configuration $Configuration -IncrementalistArgs @("run", "--engine", $BuildEngine, "--dry", "-b", "dev", "-f", $fileName)
+            if ($exitCode -eq 0 -and -not (Test-Path -LiteralPath $fileName -PathType Leaf))
+            {
+                throw "Expected $fileName in the current directory"
+            }
+            return $exitCode
+        }
+        finally
+        {
+            Remove-Item -LiteralPath $fileName -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 function Test-CommandExecution
